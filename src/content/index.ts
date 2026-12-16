@@ -8,6 +8,7 @@ import {
 } from "../shared/debug";
 import type { ScrapeResponse } from "../shared/types";
 import { extractJobFromPage } from "./extractors/registry";
+import { getJobCopy } from "./jobCopy";
 
 if (isDebugTelemetryEnabled()) {
   configureDebugLogger({ messageType: MSG.DEBUG_LOG });
@@ -77,6 +78,19 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
       sendResponse({
         success: false,
         error: error instanceof Error ? error.message : "Unknown scraping error.",
+      });
+    }
+    return false;
+  }
+
+  if (message?.type === MSG.GET_JOB_COPY) {
+    try {
+      sendResponse(getJobCopy(window.location.href));
+    } catch (error) {
+      debugError("content", "copy", "Job copy threw", summarizeError(error));
+      sendResponse({
+        success: false,
+        error: "Couldn't read this job listing. Refresh the page and try again.",
       });
     }
     return false;

@@ -8,6 +8,7 @@ import type {
 import { formatRelativeTime, getJobKey, openExtensionPage } from "../../shared/utils";
 import { FollowUpMarkdown } from "./FollowUpMarkdown";
 import { JobMeta } from "./JobMeta";
+import { ScoreMeter } from "./Score";
 
 interface ReportDetailsProps {
   report: CompatibilityReport;
@@ -47,6 +48,7 @@ export function ReportDetails({
   const [showDetails, setShowDetails] = useState(defaultExpanded);
   const [showFollowUpForm, setShowFollowUpForm] = useState(false);
   const [question, setQuestion] = useState("");
+  const [followUpError, setFollowUpError] = useState("");
   const [expandedFollowUpId, setExpandedFollowUpId] = useState<string | null>(
     null
   );
@@ -69,9 +71,17 @@ export function ReportDetails({
 
   async function handleAskFollowUp() {
     if (!onAskFollowUp || !question.trim()) return;
-    await onAskFollowUp(question.trim());
-    setQuestion("");
-    setShowFollowUpForm(false);
+    setFollowUpError("");
+    try {
+      await onAskFollowUp(question.trim());
+      setQuestion("");
+      setShowFollowUpForm(false);
+    } catch (error) {
+      // Keep the question in place so it can be retried.
+      setFollowUpError(
+        error instanceof Error ? error.message : "Follow-up question failed."
+      );
+    }
   }
 
   function handleOpenInTab() {
@@ -83,7 +93,7 @@ export function ReportDetails({
     <>
       {showCacheBanner && (
         <div className="info-banner">
-          Previously cached check from {formatRelativeTime(report.checkedAt)}.
+          Showing your saved report from {formatRelativeTime(report.checkedAt)}.
           {onRecheck && (
             <div className="button-row">
               <button
@@ -103,6 +113,7 @@ export function ReportDetails({
         <div className="score-card overall">
           <div className="score-value">{report.overallScore}</div>
           <div className="score-label">Overall compatibility</div>
+          <ScoreMeter score={report.overallScore} />
         </div>
         {report.categoryScores.map((category) => (
           <div key={category.label} className="score-card">
@@ -110,6 +121,7 @@ export function ReportDetails({
               {category.score}
             </div>
             <div className="score-label">{category.label}</div>
+            <ScoreMeter score={category.score} />
           </div>
         ))}
       </div>
@@ -209,6 +221,11 @@ export function ReportDetails({
                   placeholder="Ask about this job listing or your fit…"
                 />
               </label>
+              {followUpError && (
+                <p className="field-error" role="alert">
+                  {followUpError}
+                </p>
+              )}
               <div className="button-row">
                 <button
                   type="button"
@@ -225,6 +242,7 @@ export function ReportDetails({
                   onClick={() => {
                     setShowFollowUpForm(false);
                     setQuestion("");
+                    setFollowUpError("");
                   }}
                 >
                   Cancel

@@ -8,7 +8,11 @@ export function StatusMessage({
   type: "" | "success" | "error";
 }) {
   if (!message) return <div className="status" />;
-  return <div className={`status ${type}`}>{message}</div>;
+  return (
+    <div className={`status ${type}`} role="status">
+      {message}
+    </div>
+  );
 }
 
 export function Modal({
@@ -26,6 +30,9 @@ export function Modal({
     <div className="modal-backdrop" onClick={onClose}>
       <div
         className={className ? `modal ${className}` : "modal"}
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
         onClick={(e) => e.stopPropagation()}
       >
         <h2>{title}</h2>

@@ -32,11 +32,9 @@ Desktop.ini
 *.swp
 *~
 
-# Cursor / local agent tooling (not part of the product)
-.agents/
-skills-lock.json
-.cursor/
-AGENTS.md
+# Local agent notes and settings (not part of the product)
+CLAUDE.md
+.claude/
 
 # Local debug dumps (may contain PII / API-adjacent data)
 debug-reports/

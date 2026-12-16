@@ -1,10 +1,10 @@
 /*
   Visual configuration — theme tokens live in ./themes/.
 
-  Active theme: JobLens
-  To revert to the previous slate/blue palette quickly:
-    1. Comment out the joblens import below
-    2. Uncomment the legacy-slate import
+  Active theme: legacy-slate
+  To switch to the JobLens brand palette:
+    1. Comment out the legacy-slate import below
+    2. Uncomment the joblens import
 */
 
 /* @import "./themes/joblens.css"; */

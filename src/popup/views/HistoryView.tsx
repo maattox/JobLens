@@ -1,5 +1,7 @@
 import { useEffect } from "react";
 import type { CheckHistoryItem, HistorySortOption } from "../../shared/types";
+import { formatRelativeTime } from "../../shared/utils";
+import { ScoreBadge } from "../components/Score";
 import { useApp } from "../context/AppContext";
 
 function scoreForSort(item: CheckHistoryItem, sort: HistorySortOption): number {
@@ -77,8 +79,11 @@ export function HistoryView() {
           onClick={() => openHistoryItem(item)}
         >
           <div className="history-item-header">
+            <ScoreBadge score={item.report.overallScore} />
             <h3>
-              {item.title || "Untitled job"} — {item.report.overallScore}/100
+              <button type="button" className="history-open-btn">
+                {item.title || "Untitled job"}
+              </button>
             </h3>
             <button
               type="button"
@@ -92,9 +97,12 @@ export function HistoryView() {
             </button>
           </div>
           <div className="history-meta">
-            {item.company && `${item.company} · `}
-            {item.salary && `${item.salary} · `}
-            {item.location}
+            {[item.company, item.salary, item.location]
+              .filter(Boolean)
+              .join(" · ")}
+          </div>
+          <div className="history-meta">
+            Checked {formatRelativeTime(item.report.checkedAt)}
           </div>
           <a
             href={item.url}

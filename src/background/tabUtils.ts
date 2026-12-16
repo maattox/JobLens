@@ -1,3 +1,6 @@
+const INJECT_RETRY_LIMIT = 20;
+const INJECT_RETRY_DELAY_MS = 100;
+
 function isConnectionError(error: unknown): boolean {
   if (!(error instanceof Error)) return false;
   const message = error.message.toLowerCase();
@@ -107,6 +110,16 @@ export async function sendTabMessage<T>(
     }
 
     await injectContentScript(tabId);
-    return await chrome.tabs.sendMessage(tabId, message);
+  }
+
+  // The injected loader imports the real script asynchronously, so its listener
+  // can appear shortly after injection resolves.
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      return await chrome.tabs.sendMessage(tabId, message);
+    } catch (error) {
+      if (!isConnectionError(error) || attempt >= INJECT_RETRY_LIMIT) throw error;
+      await new Promise((resolve) => setTimeout(resolve, INJECT_RETRY_DELAY_MS));
+    }
   }
 }

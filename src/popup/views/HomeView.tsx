@@ -207,7 +207,7 @@ export function HomeView() {
 
       {!ready && (
         <div className="info-banner" style={{ marginTop: 12 }}>
-          Complete setup to run checks:{" "}
+          Complete these to run checks:{" "}
           {!profile.setupComplete && (
             <button
               type="button"
@@ -217,6 +217,7 @@ export function HomeView() {
               Profile
             </button>
           )}
+          {!profile.setupComplete && !preferences.setupComplete && " and "}
           {!preferences.setupComplete && (
             <button
               type="button"

@@ -1,7 +1,5 @@
 import { inferWorkMode, normalizeWhitespace } from "../../shared/textUtils";
 import { applyCompletenessGate } from "./completeness";
-import { blockToText } from "./domUtils";
-import { htmlToPlainText } from "./jsonLd";
 import {
   cleanLocationLabel,
   formatZipPay,
@@ -9,6 +7,7 @@ import {
   mapZipLocationType,
   splitLocationAndWorkMode,
 } from "./locationParse";
+import { blockToText, htmlToPlainText } from "./richText";
 import {
   extractZipDescriptionHtml,
   parseZipRecruiterSerializedData,

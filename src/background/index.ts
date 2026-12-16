@@ -23,6 +23,7 @@ import {
   isDebugTelemetryEnabled,
   summarizeError,
 } from "../shared/debug";
+import { isSupportedJobUrl } from "../shared/jobSites";
 import { MSG } from "../shared/messages";
 import {
   buildCompatibilityPrompt,
@@ -62,6 +63,7 @@ import type {
   CompatibilityCheckResponse,
   CompatibilityReport,
   FollowUpEntry,
+  JobCopyResponse,
   JobFieldsExtractResult,
   JobObject,
   JobSource,
@@ -250,12 +252,14 @@ async function runAiCompatibilityCheck(
   };
 }
 
-async function getCachedCheck(key: string): Promise<CheckHistoryItem | null> {
+async function getCachedCheck(
+  job: JobObject
+): Promise<CheckHistoryItem | undefined> {
   const history = await getFromStorage<CheckHistoryItem[]>(
     STORAGE_KEYS.checkHistory,
     []
   );
-  return history.find((item) => item.key === key) ?? null;
+  return findCachedHistoryItem(job, history);
 }
 
 function toCachedCheckResponse(item: CheckHistoryItem): CompatibilityCheckResponse {
@@ -326,12 +330,13 @@ async function lookupCachedReport(
   }
 }
 
+/** Returns the saved key, which can differ from the scraped job's key after AI corrections. */
 async function saveCheckToHistory(
   job: JobObject,
   report: CompatibilityReport,
   conversation?: AiConversationContext,
   extractedJob?: JobObject
-) {
+): Promise<string> {
   const history = await getFromStorage<CheckHistoryItem[]>(
     STORAGE_KEYS.checkHistory,
     []
@@ -360,6 +365,7 @@ async function saveCheckToHistory(
     200
   );
   await chrome.storage.local.set({ [STORAGE_KEYS.checkHistory]: next });
+  return key;
 }
 
 async function updateHistoryItem(item: CheckHistoryItem) {
@@ -740,12 +746,11 @@ async function handleCompatibilityCheck(
 
   await rememberScrape(job);
 
-  const key = getJobKey(job);
   if (!forceRecheck) {
-    const cached = await getCachedCheck(key);
+    const cached = await getCachedCheck(job);
     if (cached) {
       debugInfo("background", "check", "Returning cached compatibility report", {
-        key,
+        key: cached.key,
         reportId: cached.reportId ?? cached.report?.reportId,
       });
       return toCachedCheckResponse(cached);
@@ -783,12 +788,17 @@ async function handleCompatibilityCheck(
     aiSettings,
     job
   );
-  await saveCheckToHistory(correctedJob, report, conversation, extractedJob);
+  const historyKey = await saveCheckToHistory(
+    correctedJob,
+    report,
+    conversation,
+    extractedJob
+  );
 
   debugInfo("background", "check", "Compatibility check complete", {
     reportId: report.reportId,
     overallScore: report.overallScore,
-    historyKey: key,
+    historyKey,
   });
 
   return {
@@ -800,7 +810,7 @@ async function handleCompatibilityCheck(
     reportViewSource: "fresh",
     followUps: [],
     aiConversation: conversation,
-    historyKey: key,
+    historyKey,
   };
 }
 
@@ -1008,6 +1018,17 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
       const tabId =
         typeof message.tabId === "number" ? message.tabId : undefined;
       const result = await lookupCachedReport(tabId);
+      sendResponse(result);
+      return;
+    }
+
+    if (message?.type === MSG.GET_JOB_COPY) {
+      const tab = await resolveJobTab(
+        typeof message.tabId === "number" ? message.tabId : undefined
+      );
+      const result: JobCopyResponse = isSupportedJobUrl(getTabPageUrl(tab))
+        ? await sendTabMessage(tab.id!, { type: MSG.GET_JOB_COPY })
+        : { success: false, error: "This site isn't supported for copying." };
       sendResponse(result);
       return;
     }

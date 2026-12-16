@@ -323,10 +323,6 @@ export function AppProvider({
             setLatestCheck(response);
             setLastScraped(response.job);
             setViewState("result");
-            setStatus(
-              "Loaded a previously cached compatibility check.",
-              "success"
-            );
             debugInfo("popup", "check", "Opened saved report for current listing", {
               historyKey: response.historyKey,
               reportId: response.report.reportId,
@@ -660,10 +656,9 @@ export function AppProvider({
         overallScore: response.report?.overallScore,
       });
 
-      if (response.isCached) {
-        setStatus("Loaded a previously cached compatibility check.", "success");
-      } else if (response.skippedAi) {
-        setStatus("Hard mismatch detected before AI check.", "error");
+      if (response.isCached || response.skippedAi) {
+        // The result view already explains both cases in a banner.
+        setStatus("");
       } else {
         setStatus("Compatibility check complete.", "success");
       }
@@ -814,8 +809,9 @@ export function AppProvider({
       aiConversation: item.aiConversation,
       historyKey: item.key,
     });
+    setStatus("");
     setView("result");
-  }, [setView]);
+  }, [setStatus, setView]);
 
   const askFollowUp = useCallback(
     async (question: string) => {

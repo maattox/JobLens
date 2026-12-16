@@ -1,6 +1,8 @@
 export const MSG = {
   EXTRACT_JOB: "EXTRACT_JOB",
   SCRAPE_JOB: "SCRAPE_JOB",
+  /** Clipboard text for the active listing. Stores nothing, calls no AI. */
+  GET_JOB_COPY: "GET_JOB_COPY",
   RUN_COMPATIBILITY_CHECK: "RUN_COMPATIBILITY_CHECK",
   /** Local history lookup for the active tab. Does not call an AI provider. */
   LOOKUP_CACHED_REPORT: "LOOKUP_CACHED_REPORT",

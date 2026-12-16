@@ -19,6 +19,8 @@ When a new release is published, download the new zip, replace the old folder (o
 
 - One-click **Check Job Compatibility** with category scores and details
 - Structured profile (skills, experience, projects, education, certifications) and checkbox preferences
+- **Copy Job** copies the listing in the current tab as plain text (title, company, pay, location, full description, and, on GovernmentJobs, dates, benefits, and application questions). Works on GovernmentJobs, Indeed, ZipRecruiter, and LinkedIn job pages. If the details can't be identified, it says so and copies nothing
+- **Copy Profile** copies your saved profile as plain text (skills, projects, education, certifications, work history, and additional information)
 - Optional **Fill from resume** (PDF → review before saving)
 - Local pre-checks for clear mismatches (e.g. pay / remote work) before spending an AI request
 - History of past checks; open full reports in a dedicated tab
@@ -33,6 +35,15 @@ Compatibility checks and resume extraction send your profile, preferences, and j
 
 - Policy (HTML page): [privacy.html](https://maattox.github.io/JobLens/privacy.html)
 - Project site: [https://maattox.github.io/JobLens/](https://maattox.github.io/JobLens/)
+
+## Build from source
+
+Needs [Node.js](https://nodejs.org/). Run `npm install` once, then after every code change:
+
+1. Run `npm run build` in the project folder. This refreshes the `dist/` folder.
+2. Open `chrome://extensions` (or `edge://extensions`) and click **Reload** on the JobLens card. The first time, use **Load unpacked** and select `dist/`.
+
+`npm test` runs the tests. `npm run package:store` builds and creates the release zip.
 
 ## Project structure
 

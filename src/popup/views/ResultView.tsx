@@ -11,7 +11,6 @@ export function ResultView() {
     followUpLoading,
     status,
     statusType,
-    lastScraped,
     askFollowUp,
   } = useApp();
 
@@ -32,8 +31,7 @@ export function ResultView() {
     followUps,
     historyKey,
   } = latestCheck;
-  const reliabilityWarning =
-    job?.reliabilityWarning || lastScraped?.reliabilityWarning;
+  const reliabilityWarning = job?.reliabilityWarning;
 
   if (skippedAi && preCheck) {
     return (
@@ -45,8 +43,8 @@ export function ResultView() {
         )}
         <div className="warning-banner">
           <p style={{ margin: "0 0 8px" }}>
-            Deterministic pre-check flagged a likely mismatch before contacting
-            the AI:
+            This job looks like a mismatch with your preferences, so no AI
+            request was sent:
           </p>
           <ul>
             {preCheck.reasons.map((reason) => (
@@ -83,7 +81,11 @@ export function ResultView() {
           {reliabilityWarning}
         </div>
       )}
-      <StatusMessage message={status} type={statusType} />
+      {status && (
+        <div style={{ marginBottom: 12 }}>
+          <StatusMessage message={status} type={statusType} />
+        </div>
+      )}
       <ReportDetails
         report={report}
         job={job}

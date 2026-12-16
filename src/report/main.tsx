@@ -25,6 +25,7 @@ function ReportPage() {
         setError("Report not found in local history.");
         return;
       }
+      document.title = `${match.title || "Compatibility report"} – JobLens`;
       setItem(match);
     });
   }, []);

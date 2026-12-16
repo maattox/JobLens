@@ -74,7 +74,12 @@ export function formatPostalAddress(location: unknown): string {
   if (!isRecord(address)) return "";
 
   const locality = String(address.addressLocality || "").trim();
-  const region = String(address.addressRegion || "").trim();
+  const regionRaw = String(address.addressRegion || "").trim();
+  // GovernmentJobs repeats the state: locality "Olympia, WA" plus region "WA".
+  const region =
+    regionRaw && locality.toLowerCase().endsWith(`, ${regionRaw.toLowerCase()}`)
+      ? ""
+      : regionRaw;
   const postal = String(address.postalCode || "").trim();
   const street = String(address.streetAddress || "").trim();
   const country = String(address.addressCountry || "").trim();
@@ -153,15 +158,4 @@ export function formatEmploymentTypeLd(
     OTHER: "",
   };
   return map[normalized] || raw.replace(/_/g, " ").toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase());
-}
-
-export function htmlToPlainText(html: string): string {
-  const template = document.createElement("template");
-  template.innerHTML = html;
-  return (template.content.textContent || "")
-    .replace(/\u00a0/g, " ")
-    .replace(/\s+\n/g, "\n")
-    .replace(/\n{3,}/g, "\n\n")
-    .replace(/[ \t]{2,}/g, " ")
-    .trim();
 }

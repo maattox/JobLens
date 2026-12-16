@@ -1,8 +1,8 @@
+import type { JobCopyExtras } from "../../shared/jobPlainText";
 import type { JobSection } from "../../shared/types";
 import { inferWorkMode, normalizeWhitespace } from "../../shared/textUtils";
 import { applyCompletenessGate } from "./completeness";
 import {
-  blockToText,
   extractTermValue,
   getTermBlockValue,
 } from "./domUtils";
@@ -11,8 +11,8 @@ import {
   formatEmploymentTypeLd,
   formatPostalAddress,
   formatSalaryFromLd,
-  htmlToPlainText,
 } from "./jsonLd";
+import { blockToText, htmlToPlainText } from "./richText";
 import type { ExtractorResult } from "./types";
 
 function extractTitleDom(): string {
@@ -163,7 +163,7 @@ export function extractGovernmentJobs(): ExtractorResult {
     isSupported: true,
     reliabilityWarning: ld
       ? undefined
-      : "GovernmentJobs JobPosting JSON-LD was not found; used page details markup.",
+      : "Some job details may be missing or inexact. Double-check them against the listing.",
     job: {
       title: ld?.title || extractTitleDom() || "",
       jobNumber:
@@ -182,4 +182,67 @@ export function extractGovernmentJobs(): ExtractorResult {
   };
 
   return applyCompletenessGate(result);
+}
+
+/** Summary fields already covered by the main job object. */
+const COVERED_TERMS = new Set([
+  "salary",
+  "location",
+  "job type",
+  "job number",
+  "remote employment",
+]);
+
+function extractQuestions(root: Element | null): string {
+  return Array.from(root?.querySelectorAll(".question-item") ?? [])
+    .map((item) => item.querySelector(".question-container"))
+    .map((question) =>
+      question ? blockToText(question, true).replace(/\n{2,}/g, "\n") : ""
+    )
+    .filter(Boolean)
+    .map((question, index) => `${index + 1}. ${question}`)
+    .join("\n\n");
+}
+
+/**
+ * Everything else the listing shows: department, dates, employer contact, and
+ * the Benefits and Questions tabs. Used for copying only; AI checks keep using
+ * the job object from {@link extractGovernmentJobs}.
+ */
+export function extractGovernmentJobsExtras(): JobCopyExtras {
+  const fields: JobCopyExtras["fields"] = [];
+  const seen = new Set<string>();
+
+  function addField(label: string, value: string) {
+    const key = label.toLowerCase();
+    if (!label || !value || seen.has(key)) return;
+    seen.add(key);
+    fields.push({ label, value });
+  }
+
+  for (const term of document.querySelectorAll(".term-description")) {
+    const label = normalizeWhitespace(term.textContent || "");
+    if (COVERED_TERMS.has(label.toLowerCase())) continue;
+    addField(label, getTermBlockValue(term));
+  }
+
+  for (const term of document.querySelectorAll(".job-details-agency-info dt")) {
+    const value = term.nextElementSibling;
+    if (value?.tagName !== "DD") continue;
+    const text = blockToText(value, true).replace(/\n+/g, ", ");
+    // Some agencies leave a "View Job Posting for..." placeholder here.
+    if (/^view job posting/i.test(text)) continue;
+    addField(normalizeWhitespace(term.textContent || ""), text);
+  }
+
+  const benefits = document.querySelector("#details-benefits");
+  const sections = [
+    { heading: "Benefits", plain: benefits ? blockToText(benefits, true) : "" },
+    {
+      heading: "Application Questions",
+      plain: extractQuestions(document.querySelector("#details-questions")),
+    },
+  ].filter((section) => section.plain);
+
+  return { fields, sections };
 }

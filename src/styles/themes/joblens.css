@@ -45,6 +45,9 @@
   --color-secondary-btn: #ecebf4;
   --color-header-btn-hover: #f0eff8;
   --color-version: #9a99b0;
+  --color-score-high: #059669;
+  --color-score-medium: #d97706;
+  --color-score-low: #dc2626;
   --radius: 6px;
   --font-sans: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
   --font-mono: Consolas, "Courier New", monospace;

@@ -1,6 +1,6 @@
 # Privacy Policy for JobLens
 
-Last updated: 2026-10-03
+Last updated: 2026-12-16
 
 JobLens is a browser extension that helps you evaluate how well a job listing matches your profile and preferences using an AI provider API key that you provide (bring your own key).
 
@@ -50,7 +50,7 @@ Before the first compatibility check or resume extraction, JobLens shows an in-p
 
 ## Website Content Access
 
-On supported job sites (GovernmentJobs, Indeed, ZipRecruiter, LinkedIn), JobLens may inject a content script that stays idle until you run a check or reopen JobLens on a page that might match a saved report. Opening JobLens compares the active tab’s address with compatibility reports stored on your device. When the address matches, the saved report opens and the page is not read again. When it does not match and you have saved reports, JobLens may read the current listing locally to see whether a saved report still applies. That lookup does not contact your AI provider. On other sites, the same local read can happen when you reopen JobLens with saved reports, and when you click **Check Job Compatibility**, JobLens may temporarily read the active tab (with your gesture) to extract listing text. Page content is used only to restore a saved report or to run a check you start.
+On supported job sites (GovernmentJobs, Indeed, ZipRecruiter, LinkedIn), JobLens may inject a content script that stays idle until you run a check or reopen JobLens on a page that might match a saved report. Opening JobLens compares the active tab’s address with compatibility reports stored on your device. When the address matches, the saved report opens and the page is not read again. When it does not match and you have saved reports, JobLens may read the current listing locally to see whether a saved report still applies. That lookup does not contact your AI provider. On other sites, the same local read can happen when you reopen JobLens with saved reports, and when you click **Check Job Compatibility**, JobLens may temporarily read the active tab (with your gesture) to extract listing text. When you click **Copy Job** on a supported job site, JobLens reads the listing in the active tab and places it on your clipboard. That text is not stored by JobLens or sent to your AI provider. Page content is used only to restore a saved report, run a check you start, or copy a listing you ask for.
 
 ## Data Sharing
 

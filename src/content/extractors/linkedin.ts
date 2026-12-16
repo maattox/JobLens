@@ -1,8 +1,8 @@
 import { inferWorkMode, normalizeWhitespace } from "../../shared/textUtils";
 import { applyCompletenessGate } from "./completeness";
-import { blockToText } from "./domUtils";
-import { findJobPostingJsonLd, formatEmploymentTypeLd, formatPostalAddress, formatSalaryFromLd, htmlToPlainText } from "./jsonLd";
+import { findJobPostingJsonLd, formatEmploymentTypeLd, formatPostalAddress, formatSalaryFromLd } from "./jsonLd";
 import { splitLocationAndWorkMode } from "./locationParse";
+import { blockToText, htmlToPlainText } from "./richText";
 import type { ExtractorResult } from "./types";
 
 const ABOUT_JOB_SELECTOR =

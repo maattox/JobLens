@@ -1,5 +1,6 @@
 import { attachFormattedOutputs } from "../../shared/formatting";
 import { formatGovernmentJobsCompany } from "../../shared/governmentJobsUtils";
+import { getJobSite, type SupportedJobSource } from "../../shared/jobSites";
 import type { JobObject } from "../../shared/types";
 import { applyCompletenessGate } from "./completeness";
 import { extractFallback } from "./fallback";
@@ -12,7 +13,7 @@ import {
   INDEED_DEDICATED_TAB_MESSAGE,
   ZIPRECRUITER_DEDICATED_TAB_MESSAGE,
 } from "./pageView";
-import type { ExtractorResult } from "./types";
+import type { ExtractorResult, SiteExtractor } from "./types";
 import { extractZipRecruiter } from "./ziprecruiter";
 
 function emptyJob(source: JobObject["source"]): ExtractorResult["job"] {
@@ -30,24 +31,12 @@ function emptyJob(source: JobObject["source"]): ExtractorResult["job"] {
   };
 }
 
-function resolveExtractor(hostname: string) {
-  const host = hostname.toLowerCase();
-  if (host.includes("governmentjobs.com")) return extractGovernmentJobs;
-  if (host.includes("indeed.com")) return extractIndeed;
-  if (host.includes("ziprecruiter.com")) return extractZipRecruiter;
-  if (host.includes("linkedin.com")) return extractLinkedIn;
-  return extractFallback;
-}
-
-function isKnownJobHost(hostname: string): boolean {
-  const host = hostname.toLowerCase();
-  return (
-    host.includes("governmentjobs.com") ||
-    host.includes("indeed.com") ||
-    host.includes("ziprecruiter.com") ||
-    host.includes("linkedin.com")
-  );
-}
+const EXTRACTORS: Record<SupportedJobSource, SiteExtractor> = {
+  governmentjobs: extractGovernmentJobs,
+  indeed: extractIndeed,
+  ziprecruiter: extractZipRecruiter,
+  linkedin: extractLinkedIn,
+};
 
 export interface PageExtractResult {
   job: JobObject;
@@ -57,9 +46,9 @@ export interface PageExtractResult {
 
 export function extractJobFromPage(url: string): PageExtractResult {
   const parsed = new URL(url);
-  const hostname = parsed.hostname.toLowerCase();
+  const site = getJobSite(parsed.hostname);
 
-  if (hostname.includes("indeed.com")) {
+  if (site === "indeed") {
     const view = detectIndeedPageView(url);
     if (view !== "dedicated") {
       return {
@@ -70,7 +59,7 @@ export function extractJobFromPage(url: string): PageExtractResult {
     }
   }
 
-  if (hostname.includes("ziprecruiter.com")) {
+  if (site === "ziprecruiter") {
     const view = detectZipRecruiterPageView(url);
     if (view !== "dedicated") {
       return {
@@ -86,11 +75,9 @@ export function extractJobFromPage(url: string): PageExtractResult {
     }
   }
 
-  const extractor = resolveExtractor(hostname);
-  const rawResult: ExtractorResult = extractor();
-  const result: ExtractorResult = isKnownJobHost(hostname)
-    ? rawResult
-    : applyCompletenessGate(rawResult);
+  const result: ExtractorResult = site
+    ? EXTRACTORS[site]()
+    : applyCompletenessGate(extractFallback());
 
   if (result.requiresDedicatedTab) {
     const message =
@@ -152,8 +139,4 @@ function normalizeBodyText(): string {
   const clone = document.body.cloneNode(true) as HTMLElement;
   clone.querySelectorAll("script, style").forEach((el) => el.remove());
   return (clone.innerText || "").trim();
-}
-
-export function isJobSite(hostname: string): boolean {
-  return isKnownJobHost(hostname);
 }

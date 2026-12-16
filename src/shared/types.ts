@@ -306,6 +306,11 @@ export interface ScrapeResponse {
   isDuplicate?: boolean;
 }
 
+/** Clipboard text for the open listing, or why it could not be built. */
+export type JobCopyResponse =
+  | { success: true; text: string }
+  | { success: false; error: string };
+
 export interface CompatibilityCheckResponse {
   success: boolean;
   report?: CompatibilityReport;

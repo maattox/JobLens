@@ -1,14 +1,13 @@
 import { inferWorkMode, normalizeWhitespace } from "../../shared/textUtils";
 import { applyCompletenessGate } from "./completeness";
-import { blockToText } from "./domUtils";
 import {
   findJobPostingJsonLd,
   formatEmploymentTypeLd,
   formatPostalAddress,
   formatSalaryFromLd,
-  htmlToPlainText,
 } from "./jsonLd";
 import { splitLocationAndWorkMode } from "./locationParse";
+import { blockToText, htmlToPlainText } from "./richText";
 import {
   extractJkFromUrl,
   getIndeedCompanyFromSsr,
@@ -197,7 +196,7 @@ export function extractIndeed(): ExtractorResult {
     reliabilityWarning: usedJsonLd
       ? undefined
       : hasCoreFields
-        ? "Indeed JobPosting JSON-LD was not found; used SSR/DOM fallbacks."
+        ? "Some job details may be missing or inexact. Double-check them against the listing."
         : title
           ? undefined
           : "Indeed layout not fully recognized; results may be incomplete.",

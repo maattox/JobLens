@@ -102,7 +102,7 @@ export function ReportIssueButton() {
       downloadTextFile(fileName, markdown);
 
       setSuccess(
-        `Downloaded ${fileName}. Save it under debug-reports/ in the repo, then attach it in a Cursor chat.`
+        `Downloaded ${fileName}. Save it under debug-reports/ in the repo, then attach it in a Claude Code chat.`
       );
       setDescription("");
     } catch (err) {
